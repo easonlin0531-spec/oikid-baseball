@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="小熊棒球場" />
+  <title>Coach Bear's Baseball Arcade｜OiKID 每日英語棒球複習</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f1f5f9;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --border: #cbd5e1;
+      --primary: #059669;
+      --primary-foreground: #ffffff;
+    }
+    @keyframes micPulse {
+      0% { transform: scale(1); opacity: 0.7; }
+      75% { transform: scale(1.32); opacity: 0; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+    @keyframes cardShine {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.84); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-mic-ring { animation: micPulse 1.5s ease-out infinite; }
+    .anim-pop { animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .foil-card {
+      background: linear-gradient(125deg, #fef08a 0%, #f59e0b 30%, #fde047 50%, #fb923c 72%, #fef08a 100%);
+      background-size: 220% 220%;
+      animation: cardShine 3.2s linear infinite;
+    }
+    .btn-touch {
+      transition: transform 0.12s ease, filter 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-touch:active { transform: scale(0.95); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3.5 space-y-3.5 min-w-0">
+
+    <!-- Top Navigation -->
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 py-2.5 shadow-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-100 text-amber-900 text-xl shrink-0">⚾</span>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight truncate">Coach Bear's Baseball Arcade</h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">依上課日期每天一關・100% 慢速英語・純開口揮棒＋閃卡收集</p>
+        </div>
+      </div>
+      <nav class="flex items-center gap-1.5 bg-[var(--background)] p-1 rounded-xl border border-[var(--border)]">
+        <button id="tab-child" onclick="switchTopTab('child')" class="btn-touch px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">
+          ⚾ 孩子 iPad 遊戲
+        </button>
+        <button id="tab-parent" onclick="switchTopTab('parent')" class="btn-touch px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">
+          🛠️ 家長控制台
+        </button>
+      </nav>
+    </header>
+
+    <!-- ===================== CHILD VIEW ===================== -->
+    <main id="view-child" class="space-y-4">
+
+      <!-- Child Home Lobby -->
+      <section id="child-home" class="space-y-4 anim-pop">
+        <!-- Hero Card (Currently Selected / Latest Completed Day) -->
+        <div class="rounded-3xl overflow-hidden border-2 border-amber-400/60 bg-[var(--card)] shadow-lg">
+          <div class="relative w-full bg-sky-500">
+            <canvas id="lobby-canvas" class="w-full h-48 sm:h-60 block"></canvas>
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              <span id="hero-date-pill" class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-black tracking-wide shadow">🆕 12/18 最新冒險</span>
+              <span id="hero-unit-pill" class="px-3 py-1 rounded-full bg-slate-900/80 text-amber-300 text-xs font-black">🏟️ LEVEL 1 · UNIT 15</span>
+              <span id="home-badge-cards" class="px-3 py-1 rounded-full bg-emerald-600/90 text-white text-xs font-black">🃏 Cards: 0 / 3</span>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 id="hero-title" class="text-2xl sm:text-3xl font-black tracking-tight">小熊教練的早安球場</h2>
+                <p id="hero-desc" class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+                  第 1 局魔球打擊場 → 第 2 局太陽球叫醒隊友 → 第 3 局全壘打煙火＋開球員閃卡！
+                </p>
+              </div>
+              <button onclick="speakEnglishSlow(activeLesson.introEn)" class="btn-touch px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold">
+                🔊 Hear Coach
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button onclick="startGame('full')" class="btn-touch sm:col-span-2 flex items-center justify-center gap-2.5 py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xl shadow-md">
+                <span>⚾</span>
+                <span>PLAY BALL!（3 局完整賽）</span>
+              </button>
+              <button onclick="startGame('short')" class="btn-touch flex items-center justify-center gap-2 py-4 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-sm">
+                <span>⚡</span>
+                <span>3 分鐘快打</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Lesson Selector (Child picks which day's adventure to play!) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-black flex items-center gap-1.5">
+              <span>📅</span>
+              <span>每天的棒球冒險（點卡片就能換天玩！）</span>
+            </h3>
+            <span class="text-xs text-[var(--muted-foreground)]">按上課日期由新到舊自動排好</span>
+          </div>
+          <div id="daily-lesson-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- Collectible Baseball Card Shelf -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold">🃏 哥哥的棒球閃卡收藏冊（每完成一局解鎖一張！）</span>
+            <span id="home-hr-record" class="font-bold text-amber-600 dark:text-amber-400">最遠全壘打：0 m</span>
+          </div>
+          <div id="card-album" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ===================== LIVE 60FPS ARCADE GAME ===================== -->
+      <section id="child-game" class="hidden space-y-3 anim-pop">
+        <!-- Stadium Jumbotron HUD -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-amber-300 border-2 border-amber-500/70 rounded-2xl px-3.5 py-2 shadow">
+          <div class="flex items-center gap-2">
+            <button onclick="exitGame()" class="btn-touch px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700">🏠</button>
+            <div class="leading-tight">
+              <div id="hud-mode-title" class="text-xs font-black tracking-wider text-amber-300">INNING 1 · BATTING CAGE</div>
+              <div id="hud-score" class="text-xs font-bold text-emerald-300">⭐ SCORE: 0 · COMBO x0</div>
+            </div>
+          </div>
+          <div id="hud-dots" class="flex items-center gap-1.5"></div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="replaySlowEnglish()" class="btn-touch px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">🔊 Listen</button>
+            <button onclick="skipCurrentRound()" title="略過" class="btn-touch px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">⏭️</button>
+          </div>
+        </div>
+
+        <!-- 60fps Interactive Baseball Canvas -->
+        <div class="relative rounded-3xl overflow-hidden border-2 border-amber-400/60 bg-[var(--card)] shadow-xl">
+          <div class="relative w-full">
+            <canvas id="game-canvas" class="w-full h-64 sm:h-80 block"></canvas>
+            <!-- Top-right floating game mode pill -->
+            <div id="stage-pill" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 text-white text-xs font-extrabold"></div>
+            <div id="distance-pill" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow"></div>
+          </div>
+
+          <!-- Voice-Only Bat Control Deck -->
+          <div class="p-4 sm:p-5 space-y-3 text-center">
+            <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
+              <span id="english-cue" class="text-base sm:text-lg font-extrabold tracking-wide"></span>
+            </div>
+
+            <div id="hint-wrap" class="hidden">
+              <span id="hint-text" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-400/25 text-amber-800 dark:text-amber-200 text-sm font-extrabold"></span>
+            </div>
+
+            <!-- Giant Voice-Only Swing Mic -->
+            <div class="flex flex-col items-center justify-center space-y-2">
+              <div class="relative inline-flex items-center justify-center">
+                <span id="mic-ring-1" class="hidden absolute w-28 h-28 rounded-full bg-rose-500/40 anim-mic-ring"></span>
+                <span id="mic-ring-2" class="hidden absolute w-24 h-24 rounded-full bg-amber-400/40 anim-mic-ring" style="animation-delay:0.45s"></span>
+                <button id="btn-mic" onclick="startListening(true)" class="btn-touch relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white shadow-xl border-4 border-white flex flex-col items-center justify-center gap-0.5">
+                  <span class="text-3xl sm:text-4xl">🎙️</span>
+                  <span id="mic-cta" class="text-xs font-black tracking-wide">SPEAK!</span>
+                </button>
+              </div>
+
+              <!-- Live Voice Bars -->
+              <div class="flex items-end justify-center gap-1.5 h-5">
+                <span class="vbar w-2 rounded-full bg-emerald-500/40 transition-all duration-75" style="height:5px"></span>
+                <span class="vbar w-2 rounded-full bg-emerald-500/40 transition-all duration-75" style="height:9px"></span>
+                <span class="vbar w-2 rounded-full bg-amber-400/60 transition-all duration-75" style="height:13px"></span>
+                <span class="vbar w-2 rounded-full bg-amber-400/60 transition-all duration-75" style="height:9px"></span>
+                <span class="vbar w-2 rounded-full bg-emerald-500/40 transition-all duration-75" style="height:5px"></span>
+              </div>
+
+              <p id="mic-status" class="text-xs sm:text-sm font-bold text-[var(--muted-foreground)]">Say it loud to SWING THE BAT!</p>
+            </div>
+
+            <!-- Sandbox-only test hook (ONLY shown if preview iframe blocks hardware mic) -->
+            <div id="sandbox-notice" class="hidden pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-center gap-2">
+              <span>🔒 聊天預覽框封鎖了麥克風（iPad 獨立網頁版會真實收音）</span>
+              <button onclick="simulateParentSpokenHit()" class="btn-touch px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold text-[var(--foreground)]">
+                家長預覽測試：模擬哥哥大聲說出英文
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== PACK OPENING CELEBRATION ===================== -->
+      <section id="child-celebrate" class="hidden bg-[var(--card)] border-2 border-amber-400 rounded-3xl p-6 text-center space-y-4 shadow-xl anim-pop">
+        <div class="text-5xl">🏆⚾🎆</div>
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-300">GRAND SLAM!! YOU WON A CARD!!</h2>
+        <div class="max-w-xs mx-auto rounded-2xl p-1 foil-card shadow-lg">
+          <div class="rounded-xl bg-slate-900 text-white p-4 space-y-1.5">
+            <div class="text-xs font-black tracking-widest text-amber-300">★ SUPER RARE BASEBALL CARD ★</div>
+            <div class="text-5xl py-1">🐻☀️⚾</div>
+            <div class="text-lg font-black">GOLDEN COACH BEAR</div>
+            <div class="text-xs text-emerald-300 font-bold">Power: "Good Morning!" Home Run</div>
+          </div>
+        </div>
+        <p id="celebrate-summary" class="text-sm font-bold text-[var(--muted-foreground)]"></p>
+        <div class="flex flex-wrap justify-center gap-3 pt-1">
+          <button onclick="exitGame()" class="btn-touch px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base shadow">
+            🃏 收進卡冊回首頁
+          </button>
+          <button onclick="startGame(activeMode)" class="btn-touch px-5 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base">
+            ⚾ 再打一場！
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================== PARENT CONSOLE ===================== -->
+    <main id="view-parent" class="hidden space-y-4 anim-pop">
+      <!-- Real Lesson 15 Evidence Summary -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold">🎬 2026.12.09｜Lv1 - NCL A1-15（Hello &amp; Goodbye）真實課堂分析</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              已讀取 4 份真實檔案（課前預習＋教材 8 頁＋複習練習 4 頁＋26:55 課堂回放音訊）→ 原始影音分析完已即時刪除
+            </p>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">🟢 真實課堂版已上線</span>
+        </div>
+
+        <!-- Top 2 Priorities from Real Class -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-xl border border-amber-500/50 bg-amber-500/10 p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold">🥇 第一優先（核心主角）</span>
+              <span class="font-black px-2 py-0.5 rounded bg-amber-400/30 text-amber-900 dark:text-amber-200">Nice to meet you (, too)!</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              課堂全程皆為跟讀，且容易漏掉 <code>to</code> 或語序互換（<code>04:48</code>、<code>05:34</code>、<code>07:53</code>、<code>23:51</code> 念成 "Nice meet to you" / "Nice me you too"），尚未獨立說出。本遊戲第 2、3 局設計為「新隊友打招呼、先安靜等哥哥開口」，專門練流暢說出完整句！
+            </p>
+          </div>
+          <div class="rounded-xl border border-sky-500/40 bg-sky-500/10 p-3 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold">🥈 第二優先（反問練習）</span>
+              <span class="font-black px-2 py-0.5 rounded bg-sky-400/25 text-sky-900 dark:text-sky-200">What's your name?</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              哥哥對 <code>My name is ___</code> 非常熟練（<code>01:58</code> 主動說出、<code>24:38</code> 獨立念出），但反問句 <code>What's your name?</code> 全程只在老師示範後跟讀（<code>04:26</code>、<code>11:58</code>、<code>24:18</code>）。遊戲中改由哥哥主動發問叫出神秘隊友名字！
+            </p>
+          </div>
+        </div>
+
+        <!-- Real Timestamped Evidence Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 pr-3">教材目標句</th>
+                <th class="py-2 pr-3">真實判讀</th>
+                <th class="py-2 pr-3">回放時間點</th>
+                <th class="py-2">課堂實況證據（證據來源：音訊＋完整教材 PDF）</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 pr-3 font-bold whitespace-nowrap">Nice to meet you (, too)</td>
+                <td class="py-2 pr-3 whitespace-nowrap">🟠 跟讀（缺 to / 語序混）</td>
+                <td class="py-2 pr-3 font-mono whitespace-nowrap">04:48 / 07:53 / 23:51</td>
+                <td class="py-2 text-[var(--muted-foreground)]">4 次皆在老師先念完後跟讀，常念成 "Nice meet you"；列為本堂核心練習。</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold whitespace-nowrap">What's your name?</td>
+                <td class="py-2 pr-3 whitespace-nowrap">🟠 跟著老師重複</td>
+                <td class="py-2 pr-3 font-mono whitespace-nowrap">04:26 / 11:58 / 24:18</td>
+                <td class="py-2 text-[var(--muted-foreground)]">老師示範後能流暢複誦，但課堂尚未在情境中主動發問；納入第 2 局神秘隊友關卡。</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold whitespace-nowrap">Good morning</td>
+                <td class="py-2 pr-3 whitespace-nowrap">🟢 情境中主動說出</td>
+                <td class="py-2 pr-3 font-mono whitespace-nowrap">14:09 / 24:53 / 25:02</td>
+                <td class="py-2 text-[var(--muted-foreground)]">期末複習老師未先講答案即主動說出 "Good morning!" → 表現超棒，本堂降為第 1 局暖身！</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-3 font-bold whitespace-nowrap">Hello / Goodbye</td>
+                <td class="py-2 pr-3 whitespace-nowrap">🟢 主動 / 🟡 提示後回答</td>
+                <td class="py-2 pr-3 font-mono whitespace-nowrap">03:35 / 25:27 / 26:13</td>
+                <td class="py-2 text-[var(--muted-foreground)]">能自然說出 "Hello teacher"、"Goodbye Sue"、"Goodbye" → 放開場與煙火結尾。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] p-2.5 rounded-xl border border-[var(--border)]">
+          🌟 <strong>本堂額外亮點</strong>：哥哥數數（<code>two birds</code>、<code>four bats</code>、<code>six flowers</code>、<code>seven eyes</code>）、顏色（<code>pink and blue</code>、<code>black</code>）與主動說 <code>I don't know</code> 表現都很棒！
+        </p>
+      </section>
+
+      <!-- Per-Day Drive Status (Real Folders from Oikid學習系統) -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold">📁 Google Drive「Oikid學習系統」每日課程狀態（單堂 4 檔）</h2>
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">🟢 已同步</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--background)] border border-emerald-500/40">
+            <div><strong>2026.12.09_Lv1 - NCL A1-15</strong>（4/4 檔案齊全）→ 《棒球場的新朋友！Nice to Meet You!》</div>
+            <span class="font-bold text-emerald-600 dark:text-emerald-400">🟢 已完成並上線 iPad</span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+            <div><strong>2026.12.13_Lv1 - NCL A1-16</strong>（已收到 1/4：<code>Preview (1).mp4</code>）</div>
+            <span class="font-bold text-amber-600 dark:text-amber-400">🟡 等待教材 PDF 與課程回放</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Play Log & Spoken Evidence -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-extrabold">📊 哥哥純開口打擊紀錄</h2>
+          <span class="text-xs text-[var(--muted-foreground)]">100% 慢速全英語・零點擊作弊</span>
+        </div>
+        <div id="parent-log" class="text-xs text-[var(--muted-foreground)]">尚未開始遊戲，切回「⚾ 孩子 iPad 遊戲」開打後紀錄會即時更新。</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ==================== GAME DATA (REAL 2026.12.09 Lv1-15 Personalized Game!) ====================
+    const CARDS = [
+      { id: 'c1', emoji: '🐻☀️', title: 'Warm-Up Bear', sub: 'Hello & Morning!' },
+      { id: 'c2', emoji: '🐕🤝', title: 'New Friend Ah-Chai', sub: 'Nice to Meet You!' },
+      { id: 'c3', emoji: '🏆🎆', title: 'Grand Slam Hero', sub: 'What\'s Your Name?' }
+    ];
+
+    const ROUNDS_FULL = [
+      {
+        inning: 1,
+        mode: 'batting',
+        modeLabel: '⚾ INNING 1 · WARM-UP BATTING',
+        target: 'Good morning',
+        accept: ['good morning', 'morning', 'hello', 'hi'],
+        promptEn: 'Batter up! ... Look at the big sun! ... Coach Bear is pitching! ... Say Good morning to SWING!',
+        cueDisplay: '☀️ Warm-up pitch! Say "Good morning!" to SWING!',
+        scaffoldEn: 'Good... morning! ... Say it loud!',
+        hintDisplay: '☀️ Hint: Good morning!',
+        demoEn: 'Good morning!',
+        praiseEn: 'CRACK! Good morning! Super warm-up hit!',
+        distanceM: 122,
+        shortIncluded: true
+      },
+      {
+        inning: 2,
+        mode: 'wakeup',
+        character: 'shiba',
+        modeLabel: '🤝 INNING 2 · MEET NEW TEAMMATE 1',
+        target: 'Nice to meet you',
+        accept: ['nice to meet you', 'nice meet you', 'meet you'],
+        promptEn: 'Look! ... A new baseball friend! ... He says, Hello! My name is Puppy! ... What do you say back?',
+        cueDisplay: '🐕 "Hi! My name is Puppy!" — Say it to throw the ball!',
+        scaffoldEn: 'Slow and clear... Nice... to... meet... you!',
+        hintDisplay: '🤝 Hint: Nice to meet you!',
+        demoEn: 'Nice to meet you!',
+        praiseEn: 'BOING! Nice to meet you! Puppy is so happy!',
+        distanceM: 140,
+        shortIncluded: true
+      },
+      {
+        inning: 2,
+        mode: 'wakeup',
+        character: 'squirrel',
+        modeLabel: '🤝 INNING 2 · MEET NEW TEAMMATE 2',
+        target: 'Nice to meet you, too',
+        accept: ['nice to meet you too', 'nice to meet you', 'meet you too'],
+        promptEn: 'Here comes Squirrel! ... He says, Hi! Nice to meet you! ... Now your turn! Say it with TOO!',
+        cueDisplay: '🐿️ "Hi! Nice to meet you!" — Reply with "...too!"',
+        scaffoldEn: 'Listen closely... Nice... to... meet... you... too!',
+        hintDisplay: '🤝 Hint: Nice to meet you, too!',
+        demoEn: 'Nice to meet you, too!',
+        praiseEn: 'AWESOME! Nice to meet you, too! Great catch!',
+        distanceM: 158,
+        shortIncluded: true
+      },
+      {
+        inning: 2,
+        mode: 'wakeup',
+        character: 'hippo',
+        modeLabel: '❓ INNING 2 · MYSTERY UMPIRE!',
+        target: "What's your name",
+        accept: ["what's your name", 'what is your name', 'your name'],
+        promptEn: 'Who is that big umpire? ... Ask him! ... Ask, What is your name?',
+        cueDisplay: '🦛❓ Who is this big umpire? Ask him his name!',
+        scaffoldEn: 'Ask him... What\'s... your... name?',
+        hintDisplay: '❓ Hint: What\'s your name?',
+        demoEn: "What's your name?",
+        praiseEn: 'YAY! My name is Fred! Play ball!',
+        distanceM: 172,
+        shortIncluded: true
+      },
+      {
+        inning: 3,
+        mode: 'derby',
+        scene: 'morning_truck',
+        modeLabel: '🥞 INNING 3 · PANCAKE TRUCK TRANSFER',
+        target: 'Nice to meet you',
+        accept: ['nice to meet you', 'nice meet you', 'meet you'],
+        promptEn: 'New place! ... Mama Bear is at the pancake truck! ... She says, Hello! My name is Mama Bear! ... Tell her!',
+        cueDisplay: '🥞 "Hello! My name is Mama Bear!" — Say it to HIT!',
+        scaffoldEn: 'Nice... to... meet... you!',
+        hintDisplay: '🥞 Hint: Nice to meet you!',
+        demoEn: 'Nice to meet you!',
+        praiseEn: 'MEGA HOME RUN! Nice to meet you! Yummy pancakes!',
+        distanceM: 189,
+        shortIncluded: false
+      },
+      {
+        inning: 3,
+        mode: 'derby',
+        scene: 'night_fireworks',
+        modeLabel: '🎆 INNING 3 · FINAL FIREWORKS DERBY!',
+        target: 'Goodbye',
+        accept: ['goodbye', 'bye', 'bye bye', 'good bye', 'see you'],
+        promptEn: 'Last pitch! ... Fireworks in the sky! ... Wave to your baseball friends and hit it OUT OF THE PARK!',
+        cueDisplay: '🎆 Final Pitch! Wave & hit it OUT OF THE PARK!',
+        scaffoldEn: 'Wave your hand... Good... bye!',
+        hintDisplay: '👋 Hint: Goodbye!',
+        demoEn: 'Goodbye!',
+        praiseEn: 'GRAND SLAM!! TWO HUNDRED METERS! Goodbye! You won a golden card!',
+        distanceM: 208,
+        shortIncluded: true
+      }
+    ];
+
+    const DAILY_LESSONS = [
+      {
+        id: '2026-12-09__lv1_ncl_a1_15',
+        dateShort: '12/09',
+        dateFull: '2026.12.09',
+        unitPill: '🏟️ LEVEL 1 · UNIT 15（真實課堂版）',
+        badge: '🆕 最新冒險',
+        emoji: '🤝⚾',
+        title: '棒球場的新朋友！Nice to Meet You!',
+        desc: '依 12/09 真實上課回放量身打造：暖身 Good morning → 核心闖關 Nice to meet you (, too) & What\'s your name? → 全壘打煙火！',
+        introEn: 'Welcome baseball star! Meet your new baseball friends! Ready to play? Press the big green button!',
+        ready: true,
+        stars: 0,
+        rounds: ROUNDS_FULL
+      },
+      {
+        id: '2026-12-13__lv1_ncl_a1_16',
+        dateShort: '12/13',
+        dateFull: '2026.12.13',
+        unitPill: '🏃 LEVEL 1 · UNIT 16',
+        badge: '🟡 已有預習片・待傳回放',
+        emoji: '🐕🍽️',
+        title: '阿柴的動作暖身操（Verbs）',
+        desc: '已偵測到 12/13 資料夾內的 Preview (1).mp4！補上傳教材 PDF 與上課回放後就會自動解鎖這一天！',
+        introEn: 'Coming soon! Upload the class video to unlock Verbs baseball!',
+        ready: false,
+        stars: 0,
+        rounds: []
+      }
+    ];
+
+    // ==================== STATE ====================
+    let activeLesson = DAILY_LESSONS[0];
+    let activeMode = 'full';
+    let rounds = [];
+    let roundIdx = 0;
+    let score = 0;
+    let combo = 0;
+    let bestDistance = 0;
+    let unlockedCards = new Set();
+    let logs = [];
+    let recognition = null;
+    let isListening = false;
+    let waitTimer = null;
+    let barTimer = null;
+    let audioCtx = null;
+
+    // Canvas animation state
+    let gameAnimId = null;
+    let lobbyAnimId = null;
+    let tAnim = 0;
+    let roundPhase = 'pitching'; // 'pitching' | 'waiting_voice' | 'hit_fly'
+    let phaseStart = 0;
+    let particles = [];
+    let shakeFrames = 0;
+
+    // ==================== AUDIO SFX & SLOW ENGLISH TTS ====================
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playBatCrackAndCheer() {
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+        // Bat crack
+        const nLen = Math.floor(ctx.sampleRate * 0.09);
+        const buf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < nLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.16));
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1550;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.5, now);
+        src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        src.start(now);
+
+        // Stadium organ CHARGE!
+        [
+          [392, 0.08, 0.09], [523.25, 0.17, 0.09], [659.25, 0.26, 0.09],
+          [783.99, 0.35, 0.18], [659.25, 0.55, 0.09], [783.99, 0.66, 0.34]
+        ].forEach(([f, dt, dur]) => {
+          const osc = ctx.createOscillator();
+          const og = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.value = f;
+          og.gain.setValueAtTime(0.15, now + dt);
+          og.gain.exponentialRampToValueAtTime(0.001, now + dt + dur);
+          osc.connect(og); og.connect(ctx.destination);
+          osc.start(now + dt); osc.stop(now + dt + dur + 0.02);
+        });
+      } catch (_) {}
+    }
+
+    function playBoing() {
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.22);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      } catch (_) {}
+    }
+
+    function pickEnglishVoice() {
+      const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      return (
+        voices.find(v => v.lang === 'en-US' && /Samantha|Karen|Google US English|Aria|Jenny|Natural/i.test(v.name)) ||
+        voices.find(v => v.lang === 'en-US') ||
+        voices.find(v => v.lang && v.lang.startsWith('en')) ||
+        null
+      );
+    }
+
+    function speakEnglishSlow(text, onDone) {
+      try {
+        if (!('speechSynthesis' in window)) { if (onDone) onDone(); return; }
+        window.speechSynthesis.cancel();
+        const chunks = text.split('...').map(s => s.trim()).filter(Boolean);
+        let i = 0;
+        const voice = pickEnglishVoice();
+        function next() {
+          if (i >= chunks.length) { if (onDone) onDone(); return; }
+          const u = new SpeechSynthesisUtterance(chunks[i++]);
+          u.lang = 'en-US';
+          if (voice) u.voice = voice;
+          u.rate = 0.76;
+          u.pitch = 1.12;
+          u.onend = () => setTimeout(next, 240);
+          u.onerror = () => { if (onDone) onDone(); };
+          window.speechSynthesis.speak(u);
+        }
+        next();
+      } catch (_) { if (onDone) onDone(); }
+    }
+
+    // ==================== LOBBY ANIMATED CANVAS ====================
+    function startLobbyLoop() {
+      const canvas = document.getElementById('lobby-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let lt = 0;
+      function draw() {
+        const w = canvas.clientWidth || 640;
+        const h = canvas.clientHeight || 240;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        lt += 0.03;
+
+        // Sky
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#0284c7');
+        sky.addColorStop(0.65, '#38bdf8');
+        sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Spinning sun
+        const sx = w * 0.84, sy = h * 0.26;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(lt * 0.3);
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+        for (let k = 0; k < 10; k++) {
+          ctx.rotate(Math.PI / 5);
+          ctx.fillRect(-3, -46, 6, 16);
+        }
+        ctx.restore();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill();
+
+        // Stadium wall & cheering dots
+        ctx.fillStyle = '#1e3a8a';
+        ctx.fillRect(0, h * 0.56, w, h * 0.16);
+        for (let i = 0; i < 16; i++) {
+          const cx = (w / 16) * (i + 0.5);
+          const cy = h * 0.62 + Math.sin(lt * 3 + i) * 3.5;
+          ctx.fillStyle = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80', '#a855f7'][i % 5];
+          ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Grass & Diamond
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(0, h * 0.70, w, h * 0.30);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.55)';
+        ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.96, w * 0.35, h * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Bouncing Coach Bear + Flying Baseball Arc
+        const bx = w * 0.34, by = h * 0.66 + Math.sin(lt * 2.2) * 5;
+        drawBearCharacter(ctx, bx, by, 1.0, false, false, lt);
+        const ax = w * 0.66, ay = h * 0.70 + Math.cos(lt * 2.5) * 4;
+        drawPuppyCharacter(ctx, ax, ay, 0.9, false, lt);
+
+        // Arcing baseball between them
+        const p = (Math.sin(lt * 1.6) + 1) / 2;
+        const ballX = bx + 35 + p * (ax - bx - 70);
+        const ballY = by - 20 - Math.sin(p * Math.PI) * 58;
+        drawBaseball(ctx, ballX, ballY, 11, lt * 6);
+
+        lobbyAnimId = requestAnimationFrame(draw);
+      }
+      cancelAnimationFrame(lobbyAnimId);
+      draw();
+    }
+
+    // ==================== CHARACTER & PROP DRAWING HELPERS ====================
+    function drawBaseball(ctx, x, y, r, rot = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(-r * 0.65, 0, r * 0.6, -0.7, 0.7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(r * 0.65, 0, r * 0.6, Math.PI - 0.7, Math.PI + 0.7); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBearCharacter(ctx, x, y, scale, isMama, celebrating, t) {
+      ctx.save();
+      ctx.translate(x, y - (celebrating ? Math.abs(Math.sin(t * 9)) * 22 : 0));
+      ctx.scale(scale, scale);
+      // Ears
+      ctx.fillStyle = '#92400e';
+      ctx.beginPath(); ctx.arc(-24, -44, 11, 0, Math.PI * 2); ctx.arc(24, -44, 11, 0, Math.PI * 2); ctx.fill();
+      // Body
+      ctx.fillStyle = isMama ? '#ec4899' : '#dc2626';
+      ctx.beginPath(); ctx.roundRect(-24, -6, 48, 48, 18); ctx.fill();
+      // Head
+      ctx.fillStyle = '#b45309';
+      ctx.beginPath(); ctx.arc(0, -24, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath(); ctx.ellipse(0, -16, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
+      // Cap for Coach Bear
+      if (!isMama) {
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath(); ctx.arc(0, -34, 26, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#1e40af';
+        ctx.beginPath(); ctx.roundRect(-4, -38, 36, 7, 3); ctx.fill();
+      }
+      // Eyes & smile
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(-10, -27, 3.5, 0, Math.PI * 2); ctx.arc(10, -27, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -19, 4.5, 3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, -14, 7, 0.2, Math.PI - 0.2); ctx.stroke();
+      // Waving glove arm
+      ctx.save();
+      ctx.translate(22, 4);
+      ctx.rotate(Math.sin(t * 5) * 0.35 - 0.7);
+      ctx.strokeStyle = '#b45309'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(24, -18); ctx.stroke();
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath(); ctx.arc(28, -22, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function drawPuppyCharacter(ctx, x, y, scale, sleepy, t) {
+      ctx.save();
+      ctx.translate(x, y - (!sleepy ? Math.abs(Math.sin(t * 7)) * 14 : 0));
+      ctx.scale(scale, scale);
+      // Pointy Shiba ears
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath(); ctx.moveTo(-24, -34); ctx.lineTo(-16, -58); ctx.lineTo(-4, -38); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(24, -34); ctx.lineTo(16, -58); ctx.lineTo(4, -38); ctx.fill();
+      // Body
+      ctx.fillStyle = '#2563eb';
+      ctx.beginPath(); ctx.roundRect(-22, -4, 44, 42, 16); ctx.fill();
+      // Head
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.arc(0, -22, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath(); ctx.ellipse(0, -14, 17, 13, 0, 0, Math.PI * 2); ctx.fill();
+      if (sleepy) {
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(-9, -24, 5, 0.1, Math.PI - 0.1); ctx.stroke();
+        ctx.beginPath(); ctx.arc(9, -24, 5, 0.1, Math.PI - 0.1); ctx.stroke();
+        // Floating Zzz
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = '900 18px sans-serif';
+        const zy = ((t * 18) % 28);
+        ctx.globalAlpha = 1 - zy / 28;
+        ctx.fillText('Z', 24 + zy * 0.4, -40 - zy);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-9, -24, 3.6, 0, Math.PI * 2); ctx.arc(9, -24, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, -12, 6, 0.2, Math.PI - 0.2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCritter(ctx, type, x, y, sleepy, t) {
+      if (type === 'shiba') { drawPuppyCharacter(ctx, x, y, 1.15, sleepy, t); return; }
+      ctx.save();
+      ctx.translate(x, y - (!sleepy ? Math.abs(Math.sin(t * 8)) * 18 : 0));
+      const isHippo = type === 'hippo';
+      ctx.fillStyle = isHippo ? '#64748b' : '#a16207';
+      ctx.beginPath(); ctx.arc(0, -24, isHippo ? 34 : 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isHippo ? '#94a3b8' : '#fde68a';
+      ctx.beginPath(); ctx.ellipse(0, -12, isHippo ? 26 : 16, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isHippo ? '#1e293b' : '#7c3aed';
+      ctx.beginPath(); ctx.roundRect(-26, 0, 52, 42, 16); ctx.fill();
+      if (sleepy) {
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(-16, -26); ctx.lineTo(-6, -26); ctx.moveTo(6, -26); ctx.lineTo(16, -26); ctx.stroke();
+        const zy = ((t * 20) % 30);
+        ctx.fillStyle = '#1e3a8a'; ctx.font = '900 18px sans-serif';
+        ctx.globalAlpha = 1 - zy / 30;
+        ctx.fillText('Zzz', 26 + zy * 0.4, -44 - zy);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(-10, -26, 4, 0, Math.PI * 2); ctx.arc(10, -26, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(0, -12, 8, 0, Math.PI); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function spawnBurst(x, y, count = 48) {
+      const colors = ['#facc15', '#ef4444', '#22c55e', '#38bdf8', '#f472b6', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.5 + Math.random() * 8.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 3.5,
+          size: 4 + Math.random() * 6,
+          color: colors[i % colors.length],
+          life: 55 + Math.random() * 25
+        });
+      }
+    }
+
+    // ==================== 60FPS MAIN GAME CANVAS LOOP ====================
+    function startGameLoop() {
+      const canvas = document.getElementById('game-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function frame() {
+        const w = canvas.clientWidth || 640;
+        const h = canvas.clientHeight || 300;
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        tAnim += 0.032;
+        const elapsed = (performance.now() - phaseStart) / 1000;
+        const r = rounds[roundIdx];
+        if (!r) return;
+
+        ctx.save();
+        if (shakeFrames > 0) {
+          ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+          shakeFrames--;
+        }
+
+        // 1. Background by Round Mode
+        const isNight = r.scene === 'night_fireworks';
+        const isTruck = r.scene === 'morning_truck';
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        if (isNight) {
+          sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.65, '#1e3a8a'); sky.addColorStop(1, '#312e81');
+        } else if (isTruck) {
+          sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.6, '#bae6fd'); sky.addColorStop(1, '#fef08a');
+        } else {
+          sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.6, '#38bdf8'); sky.addColorStop(1, '#fef3c7');
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // Stars or Sun
+        if (isNight) {
+          ctx.fillStyle = '#fde047';
+          for (let s = 0; s < 18; s++) {
+            const sx = ((s * 97) % w), sy = ((s * 43) % (h * 0.45));
+            ctx.globalAlpha = 0.45 + 0.55 * Math.sin(tAnim * 2 + s);
+            ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        } else {
+          const sunX = w * 0.85, sunY = h * 0.24;
+          ctx.fillStyle = 'rgba(253,224,71,0.32)';
+          ctx.beginPath(); ctx.arc(sunX, sunY, 38 + Math.sin(tAnim * 2) * 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(sunX, sunY, 26, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Stadium wall & cheering crowd
+        ctx.fillStyle = isNight ? '#1e293b' : '#1e3a8a';
+        ctx.fillRect(0, h * 0.48, w, h * 0.14);
+        const crowdSpeed = roundPhase === 'hit_fly' ? 12 : 2.2;
+        for (let i = 0; i < 18; i++) {
+          const cx = (w / 18) * (i + 0.5);
+          const cy = h * 0.54 + Math.sin(tAnim * crowdSpeed + i) * (roundPhase === 'hit_fly' ? 6 : 2);
+          ctx.fillStyle = ['#f43f5e', '#facc15', '#38bdf8', '#4ade80', '#a855f7'][i % 5];
+          ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Field grass + diamond dirt
+        ctx.fillStyle = isNight ? '#15803d' : '#22c55e';
+        ctx.fillRect(0, h * 0.61, w, h * 0.39);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.48)';
+        ctx.beginPath(); ctx.ellipse(w * 0.5, h * 0.96, w * 0.44, h * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 2. Mode-Specific Interactive Action!
+        if (r.mode === 'batting' || r.mode === 'derby') {
+          // Pitcher (Coach Bear or Mama Bear near Pancake Truck)
+          if (isTruck) {
+            ctx.fillStyle = '#f97316';
+            ctx.beginPath(); ctx.roundRect(w * 0.58, h * 0.34, 150, 86, 14); ctx.fill();
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(w * 0.61, h * 0.40, 86, 36);
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(w * 0.63, h * 0.64, 14, 0, Math.PI * 2); ctx.arc(w * 0.77, h * 0.64, 14, 0, Math.PI * 2); ctx.fill();
+            drawBearCharacter(ctx, w * 0.48, h * 0.57, 0.95, true, roundPhase === 'hit_fly', tAnim);
+          } else {
+            drawBearCharacter(ctx, w * 0.5, h * 0.56, 0.95, false, roundPhase === 'hit_fly', tAnim);
+          }
+
+          // Home Plate + Golden Strike Zone
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5, h * 0.93);
+          ctx.lineTo(w * 0.5 + 28, h * 0.88);
+          ctx.lineTo(w * 0.5 + 22, h * 0.83);
+          ctx.lineTo(w * 0.5 - 22, h * 0.83);
+          ctx.lineTo(w * 0.5 - 28, h * 0.88);
+          ctx.closePath(); ctx.fill();
+
+          // Baseball Bat on right side of home plate
+          ctx.save();
+          ctx.translate(w * 0.64, h * 0.86);
+          const batAngle = roundPhase === 'hit_fly'
+            ? -2.2 + Math.min(elapsed * 14, 2.8)
+            : -0.4 + Math.sin(tAnim * 3.5) * 0.14;
+          ctx.rotate(batAngle);
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath(); ctx.roundRect(-74, -7, 74, 14, 7); ctx.fill();
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(-16, -6, 16, 12);
+          ctx.restore();
+
+          // Ball Physics: Pitch -> Slow-Motion Hover in Golden Ring -> CRACK Home Run!
+          if (roundPhase === 'pitching') {
+            const p = Math.min(elapsed / 0.85, 1);
+            const bx = w * 0.5;
+            const by = h * 0.52 + p * (h * 0.25);
+            const br = 8 + p * 16;
+            drawBaseball(ctx, bx, by, br, elapsed * 12);
+            if (p >= 1) { roundPhase = 'waiting_voice'; phaseStart = performance.now(); }
+          } else if (roundPhase === 'waiting_voice') {
+            const bx = w * 0.5, by = h * 0.77 + Math.sin(tAnim * 5) * 4;
+            // Pulsing Golden Sweet-Spot Ring!
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(bx, by, 30 + Math.sin(tAnim * 6) * 5, 0, Math.PI * 2); ctx.stroke();
+            drawBaseball(ctx, bx, by, 24, tAnim * 3);
+          } else if (roundPhase === 'hit_fly') {
+            const p = Math.min(elapsed / 1.05, 1);
+            const bx = w * 0.5 + p * (w * 0.36);
+            const by = h * 0.77 - Math.sin(p * Math.PI * 0.85) * (h * 0.68);
+            const br = Math.max(5, 24 * (1 - p * 0.75));
+            // Fire comet trail
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.45)';
+            ctx.beginPath(); ctx.arc(bx - 12, by + 8, br * 1.4, 0, Math.PI * 2); ctx.fill();
+            drawBaseball(ctx, bx, by, br, elapsed * 24);
+          }
+        } else if (r.mode === 'wakeup') {
+          // Wake-Up Sleepy Teammate Mode!
+          const sleepy = roundPhase !== 'hit_fly';
+          drawCritter(ctx, r.character, w * 0.5, h * 0.67, sleepy, tAnim);
+
+          if (roundPhase === 'hit_fly') {
+            const p = Math.min(elapsed / 0.55, 1);
+            const sx = w * 0.16 + p * (w * 0.34);
+            const sy = h * 0.84 - Math.sin(p * Math.PI) * 95;
+            if (p < 1) {
+              ctx.fillStyle = 'rgba(253, 224, 71, 0.55)';
+              ctx.beginPath(); ctx.arc(sx, sy, 22, 0, Math.PI * 2); ctx.fill();
+              drawBaseball(ctx, sx, sy, 14, elapsed * 18);
+            }
+          } else {
+            // Ready-to-throw glowing sun ball at bottom left
+            const sx = w * 0.16, sy = h * 0.84 + Math.sin(tAnim * 4) * 4;
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.38)';
+            ctx.beginPath(); ctx.arc(sx, sy, 24 + Math.sin(tAnim * 5) * 4, 0, Math.PI * 2); ctx.fill();
+            drawBaseball(ctx, sx, sy, 15, tAnim * 2);
+          }
+        }
+
+        // 3. Confetti & Firework Particles
+        particles = particles.filter(pt => pt.life > 0);
+        particles.forEach(pt => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.22;
+          pt.life -= 1;
+          ctx.globalAlpha = Math.max(0, pt.life / 70);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, pt.size, pt.size * 0.7);
+        });
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+        gameAnimId = requestAnimationFrame(frame);
+      }
+      cancelAnimationFrame(gameAnimId);
+      frame();
+    }
+
+    // ==================== GAME FLOW ====================
+    function switchTopTab(tab) {
+      const c = document.getElementById('view-child');
+      const p = document.getElementById('view-parent');
+      const bc = document.getElementById('tab-child');
+      const bp = document.getElementById('tab-parent');
+      if (tab === 'child') {
+        c.classList.remove('hidden'); p.classList.add('hidden');
+        bc.className = 'btn-touch px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bp.className = 'btn-touch px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--muted-foreground)]';
+      } else {
+        c.classList.add('hidden'); p.classList.remove('hidden');
+        bp.className = 'btn-touch px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)]';
+        bc.className = 'btn-touch px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-[var(--muted-foreground)]';
+        renderParentLog();
+      }
+    }
+
+    function renderDailyLessons() {
+      document.getElementById('hero-date-pill').textContent = `${activeLesson.badge}・${activeLesson.dateShort}`;
+      document.getElementById('hero-unit-pill').textContent = activeLesson.unitPill;
+      document.getElementById('hero-title').textContent = activeLesson.title;
+      document.getElementById('hero-desc').textContent = activeLesson.desc;
+
+      document.getElementById('daily-lesson-grid').innerHTML = DAILY_LESSONS.map(l => {
+        const isSel = l.id === activeLesson.id;
+        if (!l.ready) {
+          return `
+            <div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)] p-3.5 text-left space-y-1.5 opacity-70">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-black px-2 py-0.5 rounded-full bg-slate-500/15 text-[var(--muted-foreground)]">📅 ${l.dateShort}</span>
+                <span class="font-bold text-[var(--muted-foreground)]">${l.badge}</span>
+              </div>
+              <div class="text-2xl">${l.emoji}</div>
+              <div class="font-extrabold text-sm">${l.title}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">上傳 4 個檔案後自動出現</div>
+            </div>
+          `;
+        }
+        return `
+          <button onclick="selectLesson('${l.id}')" class="btn-touch rounded-2xl border-2 ${isSel ? 'border-emerald-500 bg-emerald-500/10 shadow-md' : 'border-[var(--border)] bg-[var(--background)] hover:border-amber-400'} p-3.5 text-left space-y-1.5 w-full">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-black px-2 py-0.5 rounded-full ${isSel ? 'bg-emerald-600 text-white' : 'bg-amber-400/25 text-amber-800 dark:text-amber-200'}">📅 ${l.dateShort}</span>
+              <span class="font-bold ${isSel ? 'text-emerald-700 dark:text-emerald-300' : 'text-[var(--muted-foreground)]'}">${isSel ? '▶ 已選擇' : l.badge}</span>
+            </div>
+            <div class="text-2xl">${l.emoji}</div>
+            <div class="font-extrabold text-sm">${l.title}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${l.stars > 0 ? `⭐ 已過關 ${l.stars} 次` : '點卡片切換這一天'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectLesson(id) {
+      const found = DAILY_LESSONS.find(l => l.id === id && l.ready);
+      if (!found) return;
+      activeLesson = found;
+      renderDailyLessons();
+      playBoing();
+      speakEnglishSlow(activeLesson.introEn);
+    }
+
+    function renderCardAlbum() {
+      document.getElementById('home-badge-cards').textContent = `🃏 Cards: ${unlockedCards.size} / 3`;
+      document.getElementById('home-hr-record').textContent = `最遠全壘打：${bestDistance} m`;
+      document.getElementById('card-album').innerHTML = CARDS.map(c => {
+        const owned = unlockedCards.has(c.id);
+        return owned
+          ? `<div class="rounded-2xl p-0.5 foil-card shadow"><div class="rounded-[14px] bg-slate-900 text-white p-2.5 text-center space-y-0.5"><div class="text-2xl">${c.emoji}</div><div class="text-xs font-black text-amber-300 truncate">${c.title}</div><div class="text-[11px] text-emerald-300 truncate">${c.sub}</div></div></div>`
+          : `<div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)] p-2.5 text-center space-y-0.5 opacity-65"><div class="text-2xl grayscale">❓</div><div class="text-xs font-bold truncate">Locked Card</div><div class="text-[11px] text-[var(--muted-foreground)] truncate">${c.sub}</div></div>`;
+      }).join('');
+    }
+
+    function startGame(mode) {
+      ensureAudio();
+      activeMode = mode;
+      const pool = activeLesson.rounds || ROUNDS_FULL;
+      rounds = mode === 'short' ? pool.filter(r => r.shortIncluded) : [...pool];
+      roundIdx = 0;
+      score = 0;
+      combo = 0;
+      particles = [];
+
+      document.getElementById('child-home').classList.add('hidden');
+      document.getElementById('child-celebrate').classList.add('hidden');
+      document.getElementById('child-game').classList.remove('hidden');
+      cancelAnimationFrame(lobbyAnimId);
+      startGameLoop();
+      loadRound();
+    }
+
+    function exitGame() {
+      clearTimeout(waitTimer);
+      stopMic();
+      cancelAnimationFrame(gameAnimId);
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      document.getElementById('child-game').classList.add('hidden');
+      document.getElementById('child-celebrate').classList.add('hidden');
+      document.getElementById('child-home').classList.remove('hidden');
+      renderDailyLessons();
+      renderCardAlbum();
+      startLobbyLoop();
+    }
+
+    function loadRound() {
+      clearTimeout(waitTimer);
+      stopMic();
+      const r = rounds[roundIdx];
+      roundPhase = r.mode === 'wakeup' ? 'waiting_voice' : 'pitching';
+      phaseStart = performance.now();
+
+      document.getElementById('hud-mode-title').textContent = r.modeLabel;
+      document.getElementById('hud-score').textContent = `⭐ SCORE: ${score} · COMBO x${combo}`;
+      document.getElementById('stage-pill').textContent = `INNING ${r.inning}`;
+      document.getElementById('distance-pill').classList.add('hidden');
+      document.getElementById('english-cue').textContent = r.cueDisplay;
+      document.getElementById('hint-wrap').classList.add('hidden');
+      document.getElementById('hint-text').textContent = r.hintDisplay;
+      document.getElementById('hud-dots').innerHTML = rounds.map((_, i) =>
+        i < roundIdx ? '<span>⚾</span>' : (i === roundIdx ? '<span class="inline-block w-3 h-3 rounded-full bg-amber-400 ring-2 ring-white"></span>' : '<span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-700"></span>')
+      ).join('');
+
+      setMicUI(false, 'Listen... then SPEAK to swing!');
+      speakEnglishSlow(r.promptEn, () => {
+        startListening(false);
+        waitTimer = setTimeout(() => {
+          document.getElementById('hint-wrap').classList.remove('hidden');
+          speakEnglishSlow(r.scaffoldEn);
+        }, 5500);
+      });
+    }
+
+    function replaySlowEnglish() {
+      const r = rounds[roundIdx];
+      stopMic();
+      speakEnglishSlow(r.demoEn, () => startListening(false));
+    }
+
+    // ==================== PURE VOICE RECOGNITION ====================
+    function setMicUI(listening, msg) {
+      const btn = document.getElementById('btn-mic');
+      const r1 = document.getElementById('mic-ring-1');
+      const r2 = document.getElementById('mic-ring-2');
+      const cta = document.getElementById('mic-cta');
+      document.getElementById('mic-status').textContent = msg;
+      if (listening) {
+        r1.classList.remove('hidden'); r2.classList.remove('hidden');
+        btn.className = 'btn-touch relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-rose-500 to-amber-500 text-white shadow-xl border-4 border-white flex flex-col items-center justify-center gap-0.5';
+        cta.textContent = 'LISTENING!';
+      } else {
+        r1.classList.add('hidden'); r2.classList.add('hidden');
+        btn.className = 'btn-touch relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 hover:from-emerald-400 hover:to-emerald-600 text-white shadow-xl border-4 border-white flex flex-col items-center justify-center gap-0.5';
+        cta.textContent = 'SPEAK!';
+      }
+    }
+
+    function runVoiceBars(active) {
+      const bars = document.querySelectorAll('.vbar');
+      clearTimeout(barTimer);
+      if (!active) {
+        bars.forEach((b, i) => b.style.height = [5, 9, 13, 9, 5][i] + 'px');
+        return;
+      }
+      function tick() {
+        if (!isListening) return;
+        bars.forEach(b => b.style.height = (5 + Math.random() * 16) + 'px');
+        barTimer = setTimeout(tick, 100);
+      }
+      tick();
+    }
+
+    function stopMic() {
+      isListening = false;
+      runVoiceBars(false);
+      if (recognition) { try { recognition.abort(); } catch (_) {} recognition = null; }
+    }
+
+    function startListening(manual) {
+      const r = rounds[roundIdx];
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setMicUI(false, 'Open on iPad Safari/Chrome to swing with your voice!');
+        document.getElementById('sandbox-notice').classList.remove('hidden');
+        return;
+      }
+      stopMic();
+      if (manual && window.speechSynthesis) window.speechSynthesis.cancel();
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 4;
+      isListening = true;
+      setMicUI(true, '🎙️ Listening... Say it LOUD to hit!');
+      runVoiceBars(true);
+
+      recognition.onresult = (ev) => {
+        const heard = [];
+        for (let i = 0; i < ev.results[0].length; i++) heard.push(ev.results[0][i].transcript.toLowerCase().trim());
+        const ok = heard.some(t => r.accept.some(a => t.includes(a)));
+        if (ok) {
+          triggerHit('spoken', heard[0]);
+        } else {
+          stopMic();
+          playBoing();
+          setMicUI(false, `Heard "${heard[0] || '...'}". Almost! Tap & try again!`);
+          speakEnglishSlow('Almost! ... Try again! ... Louder!', () => startListening(false));
+        }
+      };
+      recognition.onerror = (ev) => {
+        stopMic();
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          setMicUI(false, 'Mic blocked in preview frame.');
+          document.getElementById('sandbox-notice').classList.remove('hidden');
+        } else {
+          setMicUI(false, 'Tap the baseball and say it out loud!');
+        }
+      };
+      recognition.onend = () => {
+        if (isListening) { isListening = false; runVoiceBars(false); setMicUI(false, 'Tap the baseball to speak again!'); }
+      };
+      try { recognition.start(); } catch (_) { stopMic(); }
+    }
+
+    function simulateParentSpokenHit() {
+      const r = rounds[roundIdx];
+      triggerHit('parent_sim', `${r.target} (預覽模擬)`);
+    }
+
+    function skipCurrentRound() {
+      const r = rounds[roundIdx];
+      combo = 0;
+      logs.push({ time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }), target: r.target, mode: r.modeLabel, method: 'skipped', heard: '略過' });
+      nextRound();
+    }
+
+    function triggerHit(method, heardText) {
+      clearTimeout(waitTimer);
+      stopMic();
+      const r = rounds[roundIdx];
+      roundPhase = 'hit_fly';
+      phaseStart = performance.now();
+      shakeFrames = 14;
+      combo += 1;
+      score += 100 * combo;
+      if (r.distanceM > bestDistance) bestDistance = r.distanceM;
+
+      // Unlock collectible card per inning!
+      if (r.inning === 1) unlockedCards.add('c1');
+      if (r.inning === 2) unlockedCards.add('c2');
+      if (r.inning === 3) unlockedCards.add('c3');
+
+      const canvas = document.getElementById('game-canvas');
+      spawnBurst((canvas.width || 600) * 0.5, (canvas.height || 260) * 0.45, 64);
+      playBatCrackAndCheer();
+
+      document.getElementById('hud-score').textContent = `⭐ SCORE: ${score} · COMBO x${combo}`;
+      const dp = document.getElementById('distance-pill');
+      dp.textContent = `🚀 ${r.distanceM}m HOME RUN!`;
+      dp.classList.remove('hidden');
+      setMicUI(false, `🎉 BOOM! "${r.target.toUpperCase()}!"`);
+
+      logs.push({
+        time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
+        target: r.target,
+        mode: r.modeLabel,
+        method,
+        heard: heardText
+      });
+
+      speakEnglishSlow(r.praiseEn, () => {
+        waitTimer = setTimeout(() => nextRound(), 850);
+      });
+    }
+
+    function nextRound() {
+      roundIdx += 1;
+      if (roundIdx >= rounds.length) {
+        clearTimeout(waitTimer);
+        stopMic();
+        cancelAnimationFrame(gameAnimId);
+        unlockedCards.add('c3');
+        activeLesson.stars += 1;
+        document.getElementById('child-game').classList.add('hidden');
+        document.getElementById('child-celebrate').classList.remove('hidden');
+        document.getElementById('celebrate-summary').textContent = `完成《${activeLesson.title}》・總分 ${score} 分・最遠全壘打 ${bestDistance} 公尺！`;
+        playBatCrackAndCheer();
+        speakEnglishSlow('Grand slam! You unlocked the Golden Coach Bear card! Amazing job!');
+        renderParentLog();
+      } else {
+        loadRound();
+      }
+    }
+
+    function renderParentLog() {
+      const el = document.getElementById('parent-log');
+      if (!logs.length) return;
+      const badge = { spoken: '🟢 真實開口揮棒', parent_sim: '🧪 家長預覽模擬', skipped: '⚪ 略過' };
+      el.innerHTML = `<div class="space-y-1.5">` + logs.slice(-8).reverse().map(l => `
+        <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-b border-[var(--border)] last:border-0">
+          <div><strong>${l.target}</strong> <span class="text-[var(--muted-foreground)]">(${l.mode}・聽到：${l.heard})</span></div>
+          <div class="flex items-center gap-2"><span class="font-bold">${badge[l.method]}</span><span class="font-mono text-[var(--muted-foreground)]">${l.time}</span></div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    // Init
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => pickEnglishVoice();
+    renderDailyLessons();
+    renderCardAlbum();
+    switchTopTab('child');
+    startLobbyLoop();
+  </script>
+</body>
+</html>
