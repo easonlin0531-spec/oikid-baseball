@@ -99,11 +99,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button onclick="startGame('full')" class="btn-touch sm:col-span-2 flex items-center justify-center gap-2.5 py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xl shadow-md">
                 <span>⚾</span>
-                <span>PLAY BALL!（3 局完整賽）</span>
+                <span>PLAY BALL!（10 題完整賽）</span>
               </button>
               <button onclick="startGame('short')" class="btn-touch flex items-center justify-center gap-2 py-4 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-sm">
                 <span>⚡</span>
-                <span>3 分鐘快打</span>
+                <span>5 題快打</span>
               </button>
             </div>
           </div>
@@ -124,10 +124,10 @@
         <!-- Collectible Baseball Card Shelf -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-extrabold">🃏 哥哥的棒球閃卡收藏冊（每完成一局解鎖一張！）</span>
+            <span class="font-extrabold">🃏 哥哥的棒球閃卡收藏冊（每打 2 球解鎖一張！）</span>
             <span id="home-hr-record" class="font-bold text-amber-600 dark:text-amber-400">最遠全壘打：0 m</span>
           </div>
-          <div id="card-album" class="grid grid-cols-3 gap-2.5"></div>
+          <div id="card-album" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
         </div>
       </section>
 
@@ -138,11 +138,11 @@
           <div class="flex items-center gap-2">
             <button onclick="exitGame()" class="btn-touch px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700">🏠</button>
             <div class="leading-tight">
-              <div id="hud-mode-title" class="text-xs font-black tracking-wider text-amber-300">INNING 1 · BATTING CAGE</div>
+              <div id="hud-mode-title" class="text-xs font-black tracking-wider text-amber-300">INNING 1 · PITCH 1 / 10</div>
               <div id="hud-score" class="text-xs font-bold text-emerald-300">⭐ SCORE: 0 · COMBO x0</div>
             </div>
           </div>
-          <div id="hud-dots" class="flex items-center gap-1.5"></div>
+          <div id="hud-dots" class="flex items-center gap-1 flex-wrap"></div>
           <div class="flex items-center gap-1.5">
             <button onclick="replaySlowEnglish()" class="btn-touch px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">🔊 Listen</button>
             <button onclick="skipCurrentRound()" title="略過" class="btn-touch px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold border border-slate-700">⏭️</button>
@@ -153,15 +153,24 @@
         <div class="relative rounded-3xl overflow-hidden border-2 border-amber-400/60 bg-[var(--card)] shadow-xl">
           <div class="relative w-full">
             <canvas id="game-canvas" class="w-full h-64 sm:h-80 block"></canvas>
-            <!-- Top-right floating game mode pill -->
             <div id="stage-pill" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 text-white text-xs font-extrabold"></div>
             <div id="distance-pill" class="hidden absolute top-3 right-3 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black shadow"></div>
           </div>
 
-          <!-- Voice-Only Bat Control Deck -->
+          <!-- Voice-Only Bat Control Deck + AI Pronunciation Scoreboard -->
           <div class="p-4 sm:p-5 space-y-3 text-center">
             <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-2xl bg-[var(--background)] border border-[var(--border)]">
               <span id="english-cue" class="text-base sm:text-lg font-extrabold tracking-wide"></span>
+            </div>
+
+            <!-- Live AI Scoreboard Card (Home Run / Base Hit / Foul Ball / STRIKE!) -->
+            <div id="ai-score-card" class="hidden max-w-md mx-auto rounded-2xl border-2 p-3 text-left space-y-1 anim-pop">
+              <div class="flex items-center justify-between gap-2">
+                <span id="ai-score-badge" class="text-sm font-black"></span>
+                <span id="ai-score-points" class="text-base font-black tabular-nums"></span>
+              </div>
+              <div id="ai-score-heard" class="text-xs font-bold opacity-85"></div>
+              <div id="ai-score-tip" class="text-xs font-semibold"></div>
             </div>
 
             <div id="hint-wrap" class="hidden">
@@ -193,9 +202,12 @@
 
             <!-- Sandbox-only test hook (ONLY shown if preview iframe blocks hardware mic) -->
             <div id="sandbox-notice" class="hidden pt-2 border-t border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-center gap-2">
-              <span>🔒 聊天預覽框封鎖了麥克風（iPad 獨立網頁版會真實收音）</span>
-              <button onclick="simulateParentSpokenHit()" class="btn-touch px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold text-[var(--foreground)]">
-                家長預覽測試：模擬哥哥大聲說出英文
+              <span>🔒 預覽框無麥克風（iPad 獨立網頁會真實收音）</span>
+              <button onclick="simulateParentSpoken('perfect')" class="btn-touch px-2.5 py-1 rounded-lg border border-emerald-500/50 bg-emerald-500/10 font-bold text-emerald-700 dark:text-emerald-300">
+                測試：大聲答對 (100分)
+              </button>
+              <button onclick="simulateParentSpoken('silly')" class="btn-touch px-2.5 py-1 rounded-lg border border-rose-500/50 bg-rose-500/10 font-bold text-rose-700 dark:text-rose-300">
+                測試：亂回答 "banana" (Strike!)
               </button>
             </div>
           </div>
@@ -338,106 +350,153 @@
   <script>
     // ==================== GAME DATA (REAL 2026.12.09 Lv1-15 Personalized Game!) ====================
     const CARDS = [
-      { id: 'c1', emoji: '🐻☀️', title: 'Warm-Up Bear', sub: 'Hello & Morning!' },
-      { id: 'c2', emoji: '🐕🤝', title: 'New Friend Ah-Chai', sub: 'Nice to Meet You!' },
-      { id: 'c3', emoji: '🏆🎆', title: 'Grand Slam Hero', sub: 'What\'s Your Name?' }
+      { id: 'c1', emoji: '🐻👋', title: 'Warm-Up Bear', sub: 'Hello & Morning' },
+      { id: 'c2', emoji: '🐕🤝', title: 'Puppy Ah-Chai', sub: 'Nice to Meet You' },
+      { id: 'c3', emoji: '🐿️✨', title: 'Squirrel Catcher', sub: 'Meet You, Too!' },
+      { id: 'c4', emoji: '🦛❓', title: 'Umpire Fred', sub: "What's Your Name?" },
+      { id: 'c5', emoji: '🏆🎆', title: 'Grand Slam King', sub: '10-Pitch Champ!' }
     ];
 
     const ROUNDS_FULL = [
       {
-        inning: 1,
-        mode: 'batting',
-        modeLabel: '⚾ INNING 1 · WARM-UP BATTING',
-        target: 'Good morning',
-        accept: ['good morning', 'morning', 'hello', 'hi'],
-        promptEn: 'Batter up! ... Look at the big sun! ... Coach Bear is pitching! ... Say Good morning to SWING!',
-        cueDisplay: '☀️ Warm-up pitch! Say "Good morning!" to SWING!',
-        scaffoldEn: 'Good... morning! ... Say it loud!',
-        hintDisplay: '☀️ Hint: Good morning!',
-        demoEn: 'Good morning!',
-        praiseEn: 'CRACK! Good morning! Super warm-up hit!',
-        distanceM: 122,
-        shortIncluded: true
+        inning: 1, mode: 'batting', modeLabel: '⚾ PITCH 1/10 · WARM-UP HELLO',
+        target: 'Hello',
+        perfect: ['hello', 'hello coach', 'hello bear', 'hello coach bear'],
+        partial: ['hi', 'hey', 'halo'],
+        coachTip: 'Try a big, clear "Hello!"',
+        promptEn: 'Pitch one! ... Coach Bear is waving at the gate! ... Wave and say Hello to SWING!',
+        cueDisplay: '👋 Pitch 1: Say "Hello!" to Coach Bear!',
+        scaffoldEn: 'He... llo! ... Say it loud!',
+        hintDisplay: '👋 Hint: Hello!',
+        demoEn: 'Hello!',
+        praiseEn: 'CRACK! Hello! Great first hit!',
+        distanceM: 112, shortIncluded: true
       },
       {
-        inning: 2,
-        mode: 'wakeup',
-        character: 'shiba',
-        modeLabel: '🤝 INNING 2 · MEET NEW TEAMMATE 1',
+        inning: 1, mode: 'batting', modeLabel: '☀️ PITCH 2/10 · MORNING FASTBALL',
+        target: 'Good morning',
+        perfect: ['good morning', 'good morning coach', 'good morning bear'],
+        partial: ['morning'],
+        coachTip: 'Say both words: "Good morning!"',
+        promptEn: 'Pitch two! ... Look at the big sun! ... It is morning! ... What do we say?',
+        cueDisplay: '☀️ Pitch 2: Big morning sun! Say it to SWING!',
+        scaffoldEn: 'Good... morning!',
+        hintDisplay: '☀️ Hint: Good morning!',
+        demoEn: 'Good morning!',
+        praiseEn: 'BOOM! Good morning! You unlocked Card One!',
+        distanceM: 126, shortIncluded: true
+      },
+      {
+        inning: 2, mode: 'wakeup', character: 'shiba', modeLabel: '🤝 PITCH 3/10 · MEET PUPPY',
         target: 'Nice to meet you',
-        accept: ['nice to meet you', 'nice meet you', 'meet you'],
-        promptEn: 'Look! ... A new baseball friend! ... He says, Hello! My name is Puppy! ... What do you say back?',
-        cueDisplay: '🐕 "Hi! My name is Puppy!" — Say it to throw the ball!',
+        perfect: ['nice to meet you', 'nice to meet you puppy'],
+        partial: ['nice meet you', 'nice meet to you', 'meet you'],
+        coachTip: 'Remember the little word TO: "Nice TO meet you!"',
+        promptEn: 'Pitch three! ... A new baseball friend! ... He says, Hi! My name is Puppy! ... What do you say back?',
+        cueDisplay: '🐕 "Hi! My name is Puppy!" — Greet your new friend!',
         scaffoldEn: 'Slow and clear... Nice... to... meet... you!',
         hintDisplay: '🤝 Hint: Nice to meet you!',
         demoEn: 'Nice to meet you!',
         praiseEn: 'BOING! Nice to meet you! Puppy is so happy!',
-        distanceM: 140,
-        shortIncluded: true
+        distanceM: 138, shortIncluded: true
       },
       {
-        inning: 2,
-        mode: 'wakeup',
-        character: 'squirrel',
-        modeLabel: '🤝 INNING 2 · MEET NEW TEAMMATE 2',
+        inning: 2, mode: 'wakeup', character: 'squirrel', modeLabel: '🤝 PITCH 4/10 · REPLY WITH TOO!',
         target: 'Nice to meet you, too',
-        accept: ['nice to meet you too', 'nice to meet you', 'meet you too'],
-        promptEn: 'Here comes Squirrel! ... He says, Hi! Nice to meet you! ... Now your turn! Say it with TOO!',
+        perfect: ['nice to meet you too', 'nice to meet you to', 'nice to meet you 2'],
+        partial: ['nice to meet you', 'nice meet you too', 'meet you too'],
+        coachTip: 'Add TOO at the end: "Nice to meet you, TOO!"',
+        promptEn: 'Pitch four! ... Squirrel says, Hi! Nice to meet you! ... Now your turn! Say it with TOO!',
         cueDisplay: '🐿️ "Hi! Nice to meet you!" — Reply with "...too!"',
         scaffoldEn: 'Listen closely... Nice... to... meet... you... too!',
         hintDisplay: '🤝 Hint: Nice to meet you, too!',
         demoEn: 'Nice to meet you, too!',
-        praiseEn: 'AWESOME! Nice to meet you, too! Great catch!',
-        distanceM: 158,
-        shortIncluded: true
+        praiseEn: 'AWESOME! Nice to meet you, too! Card Two unlocked!',
+        distanceM: 146, shortIncluded: true
       },
       {
-        inning: 2,
-        mode: 'wakeup',
-        character: 'hippo',
-        modeLabel: '❓ INNING 2 · MYSTERY UMPIRE!',
+        inning: 2, mode: 'wakeup', character: 'hippo', modeLabel: '❓ PITCH 5/10 · MYSTERY UMPIRE',
         target: "What's your name",
-        accept: ["what's your name", 'what is your name', 'your name'],
-        promptEn: 'Who is that big umpire? ... Ask him! ... Ask, What is your name?',
-        cueDisplay: '🦛❓ Who is this big umpire? Ask him his name!',
-        scaffoldEn: 'Ask him... What\'s... your... name?',
-        hintDisplay: '❓ Hint: What\'s your name?',
+        perfect: ["what's your name", 'what is your name', 'whats your name'],
+        partial: ['your name', 'what your name'],
+        coachTip: 'Ask the full question: "What\'s your name?"',
+        promptEn: 'Pitch five! ... Who is that big hippo umpire? ... Ask him! ... Ask, What is your name?',
+        cueDisplay: '🦛❓ Mystery Umpire! Ask him his name!',
+        scaffoldEn: "Ask him... What's... your... name?",
+        hintDisplay: "❓ Hint: What's your name?",
         demoEn: "What's your name?",
-        praiseEn: 'YAY! My name is Fred! Play ball!',
-        distanceM: 172,
-        shortIncluded: true
+        praiseEn: 'YAY! My name is Fred! Great question!',
+        distanceM: 155, shortIncluded: true
       },
       {
-        inning: 3,
-        mode: 'derby',
-        scene: 'morning_truck',
-        modeLabel: '🥞 INNING 3 · PANCAKE TRUCK TRANSFER',
+        inning: 2, mode: 'batting', modeLabel: '🎤 PITCH 6/10 · INTRODUCE YOURSELF!',
+        target: 'My name is ...',
+        perfect: ['my name is', "i'm ", 'i am '],
+        partial: ['name is', 'my name'],
+        coachTip: 'Say "My name is..." and tell Coach your name!',
+        promptEn: 'Pitch six! ... The stadium announcer asks YOU! ... What is your name? ... Say, My name is...',
+        cueDisplay: '🎤 "What\'s your name?" — Say "My name is ___!"',
+        scaffoldEn: 'Say... My... name... is...',
+        hintDisplay: '🎤 Hint: My name is ___!',
+        demoEn: 'My name is Baseball Star!',
+        praiseEn: 'WOO-HOO! Nice to meet you, Superstar! Card Three unlocked!',
+        distanceM: 164, shortIncluded: false
+      },
+      {
+        inning: 2, mode: 'wakeup', character: 'hippo', modeLabel: '🤝 PITCH 7/10 · UMPIRE FRED SAYS HI!',
+        target: 'Nice to meet you, too',
+        perfect: ['nice to meet you too', 'nice to meet you to', 'nice to meet you 2', 'nice to meet you fred'],
+        partial: ['nice to meet you', 'nice meet you too'],
+        coachTip: 'Keep TO in the middle and TOO at the end!',
+        promptEn: 'Pitch seven! ... Umpire Fred says, Hello! Nice to meet you! ... Reply to Fred!',
+        cueDisplay: '🦛 "Hello! Nice to meet you!" — Reply to Fred!',
+        scaffoldEn: 'Nice... to... meet... you... too!',
+        hintDisplay: '🤝 Hint: Nice to meet you, too!',
+        demoEn: 'Nice to meet you, too!',
+        praiseEn: 'SUPER! Umpire Fred says PLAY BALL!',
+        distanceM: 173, shortIncluded: false
+      },
+      {
+        inning: 3, mode: 'derby', scene: 'morning_truck', modeLabel: '🥞 PITCH 8/10 · PANCAKE TRUCK!',
         target: 'Nice to meet you',
-        accept: ['nice to meet you', 'nice meet you', 'meet you'],
-        promptEn: 'New place! ... Mama Bear is at the pancake truck! ... She says, Hello! My name is Mama Bear! ... Tell her!',
-        cueDisplay: '🥞 "Hello! My name is Mama Bear!" — Say it to HIT!',
+        perfect: ['nice to meet you', 'nice to meet you mama', 'nice to meet you bear'],
+        partial: ['nice meet you', 'meet you'],
+        coachTip: 'Say it clearly: "Nice TO meet you!"',
+        promptEn: 'Pitch eight! ... New place! ... Mama Bear is at the pancake truck! ... She says, Hello! My name is Mama Bear! ... Tell her!',
+        cueDisplay: '🥞 "Hi! My name is Mama Bear!" — Greet her to HIT!',
         scaffoldEn: 'Nice... to... meet... you!',
         hintDisplay: '🥞 Hint: Nice to meet you!',
         demoEn: 'Nice to meet you!',
-        praiseEn: 'MEGA HOME RUN! Nice to meet you! Yummy pancakes!',
-        distanceM: 189,
-        shortIncluded: false
+        praiseEn: 'MEGA HIT! Nice to meet you! Card Four unlocked!',
+        distanceM: 184, shortIncluded: false
       },
       {
-        inning: 3,
-        mode: 'derby',
-        scene: 'night_fireworks',
-        modeLabel: '🎆 INNING 3 · FINAL FIREWORKS DERBY!',
+        inning: 3, mode: 'derby', scene: 'morning_truck', modeLabel: '☀️ PITCH 9/10 · GOOD MORNING + NAME',
+        target: 'Good morning, Coach Bear',
+        perfect: ['good morning coach bear', 'good morning bear', 'good morning coach', 'good morning mama bear'],
+        partial: ['good morning', 'morning coach', 'morning bear'],
+        coachTip: 'Add a friend\'s name: "Good morning, Coach Bear!"',
+        promptEn: 'Pitch nine! ... Say Good morning AND say Coach Bear! ... Ready? ... Good morning, Coach Bear!',
+        cueDisplay: '☀️🐻 Say "Good morning, Coach Bear!" to smash it!',
+        scaffoldEn: 'Good... morning... Coach... Bear!',
+        hintDisplay: '☀️ Hint: Good morning, Coach Bear!',
+        demoEn: 'Good morning, Coach Bear!',
+        praiseEn: 'UNBELIEVABLE!! Good morning, Coach Bear! One last pitch!',
+        distanceM: 196, shortIncluded: false
+      },
+      {
+        inning: 3, mode: 'derby', scene: 'night_fireworks', modeLabel: '🎆 PITCH 10/10 · GRAND SLAM GOODBYE!',
         target: 'Goodbye',
-        accept: ['goodbye', 'bye', 'bye bye', 'good bye', 'see you'],
-        promptEn: 'Last pitch! ... Fireworks in the sky! ... Wave to your baseball friends and hit it OUT OF THE PARK!',
-        cueDisplay: '🎆 Final Pitch! Wave & hit it OUT OF THE PARK!',
+        perfect: ['goodbye', 'good bye', 'goodbye coach', 'goodbye coach bear', 'goodbye friends'],
+        partial: ['bye', 'bye bye', 'see you'],
+        coachTip: 'Say the full word: "Goodbye!"',
+        promptEn: 'FINAL PITCH TEN! ... Fireworks in the night sky! ... Wave to your baseball friends and say Goodbye!',
+        cueDisplay: '🎆 Pitch 10 Final! Wave & say "Goodbye!"',
         scaffoldEn: 'Wave your hand... Good... bye!',
         hintDisplay: '👋 Hint: Goodbye!',
         demoEn: 'Goodbye!',
-        praiseEn: 'GRAND SLAM!! TWO HUNDRED METERS! Goodbye! You won a golden card!',
-        distanceM: 208,
-        shortIncluded: true
+        praiseEn: 'GRAND SLAM CHAMPION!! TWO HUNDRED TEN METERS! Goodbye!',
+        distanceM: 210, shortIncluded: true
       }
     ];
 
@@ -1030,15 +1089,37 @@
     }
 
     function renderCardAlbum() {
-      document.getElementById('home-badge-cards').textContent = `🃏 Cards: ${unlockedCards.size} / 3`;
+      document.getElementById('home-badge-cards').textContent = `🃏 Cards: ${unlockedCards.size} / ${CARDS.length}`;
       document.getElementById('home-hr-record').textContent = `最遠全壘打：${bestDistance} m`;
       document.getElementById('card-album').innerHTML = CARDS.map(c => {
         const owned = unlockedCards.has(c.id);
         return owned
-          ? `<div class="rounded-2xl p-0.5 foil-card shadow"><div class="rounded-[14px] bg-slate-900 text-white p-2.5 text-center space-y-0.5"><div class="text-2xl">${c.emoji}</div><div class="text-xs font-black text-amber-300 truncate">${c.title}</div><div class="text-[11px] text-emerald-300 truncate">${c.sub}</div></div></div>`
-          : `<div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)] p-2.5 text-center space-y-0.5 opacity-65"><div class="text-2xl grayscale">❓</div><div class="text-xs font-bold truncate">Locked Card</div><div class="text-[11px] text-[var(--muted-foreground)] truncate">${c.sub}</div></div>`;
+          ? `<div class="rounded-2xl p-0.5 foil-card shadow"><div class="rounded-[14px] bg-slate-900 text-white p-2 text-center space-y-0.5"><div class="text-2xl">${c.emoji}</div><div class="text-xs font-black text-amber-300 truncate">${c.title}</div><div class="text-[11px] text-emerald-300 truncate">${c.sub}</div></div></div>`
+          : `<div class="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--background)] p-2 text-center space-y-0.5 opacity-65"><div class="text-2xl grayscale">❓</div><div class="text-xs font-bold truncate">Locked</div><div class="text-[11px] text-[var(--muted-foreground)] truncate">${c.sub}</div></div>`;
       }).join('');
     }
+
+    function playStrikeBuzzer() {
+      try {
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+        [190, 145].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          g.gain.setValueAtTime(0.14, now + idx * 0.16);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.15);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.16);
+        });
+      } catch (_) {}
+    }
+
+    let roundStrikes = 0;
+    let totalAiScore = 0;
+    let scoredRounds = 0;
 
     function startGame(mode) {
       ensureAudio();
@@ -1048,6 +1129,9 @@
       roundIdx = 0;
       score = 0;
       combo = 0;
+      roundStrikes = 0;
+      totalAiScore = 0;
+      scoredRounds = 0;
       particles = [];
 
       document.getElementById('child-home').classList.add('hidden');
@@ -1071,22 +1155,55 @@
       startLobbyLoop();
     }
 
+    function hideScoreCard() {
+      document.getElementById('ai-score-card').classList.add('hidden');
+    }
+
+    function showScoreCard(tier, pts, heardText, tipText) {
+      const card = document.getElementById('ai-score-card');
+      const badge = document.getElementById('ai-score-badge');
+      const points = document.getElementById('ai-score-points');
+      const heard = document.getElementById('ai-score-heard');
+      const tip = document.getElementById('ai-score-tip');
+
+      const styles = {
+        homerun: 'max-w-md mx-auto rounded-2xl border-2 border-emerald-500 bg-emerald-500/15 text-emerald-900 dark:text-emerald-100 p-3 text-left space-y-1 anim-pop',
+        hit: 'max-w-md mx-auto rounded-2xl border-2 border-sky-500 bg-sky-500/15 text-sky-900 dark:text-sky-100 p-3 text-left space-y-1 anim-pop',
+        foul: 'max-w-md mx-auto rounded-2xl border-2 border-amber-500 bg-amber-500/15 text-amber-900 dark:text-amber-100 p-3 text-left space-y-1 anim-pop',
+        strike: 'max-w-md mx-auto rounded-2xl border-2 border-rose-500 bg-rose-500/15 text-rose-900 dark:text-rose-100 p-3 text-left space-y-1 anim-pop'
+      };
+      const labels = {
+        homerun: '🏆 HOME RUN! ⭐⭐⭐',
+        hit: '⚾ BASE HIT! ⭐⭐',
+        foul: '🟡 FOUL BALL! ⭐（差一點，再揮一次！）',
+        strike: '❌ STRIKE! 亂回答抓到了！（重來一次！）'
+      };
+
+      card.className = styles[tier];
+      badge.textContent = labels[tier];
+      points.textContent = `${pts} / 100 分`;
+      heard.textContent = `🎙️ Coach heard: "${heardText || '...'}"`;
+      tip.textContent = tipText;
+    }
+
     function loadRound() {
       clearTimeout(waitTimer);
       stopMic();
+      roundStrikes = 0;
       const r = rounds[roundIdx];
       roundPhase = r.mode === 'wakeup' ? 'waiting_voice' : 'pitching';
       phaseStart = performance.now();
 
+      hideScoreCard();
       document.getElementById('hud-mode-title').textContent = r.modeLabel;
       document.getElementById('hud-score').textContent = `⭐ SCORE: ${score} · COMBO x${combo}`;
-      document.getElementById('stage-pill').textContent = `INNING ${r.inning}`;
+      document.getElementById('stage-pill').textContent = `PITCH ${roundIdx + 1} / ${rounds.length}`;
       document.getElementById('distance-pill').classList.add('hidden');
       document.getElementById('english-cue').textContent = r.cueDisplay;
       document.getElementById('hint-wrap').classList.add('hidden');
       document.getElementById('hint-text').textContent = r.hintDisplay;
       document.getElementById('hud-dots').innerHTML = rounds.map((_, i) =>
-        i < roundIdx ? '<span>⚾</span>' : (i === roundIdx ? '<span class="inline-block w-3 h-3 rounded-full bg-amber-400 ring-2 ring-white"></span>' : '<span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-700"></span>')
+        i < roundIdx ? '<span class="text-xs">⚾</span>' : (i === roundIdx ? '<span class="inline-block w-3 h-3 rounded-full bg-amber-400 ring-2 ring-white"></span>' : '<span class="inline-block w-2 h-2 rounded-full bg-slate-700"></span>')
       ).join('');
 
       setMicUI(false, 'Listen... then SPEAK to swing!');
@@ -1095,7 +1212,7 @@
         waitTimer = setTimeout(() => {
           document.getElementById('hint-wrap').classList.remove('hidden');
           speakEnglishSlow(r.scaffoldEn);
-        }, 5500);
+        }, 6000);
       });
     }
 
@@ -1103,6 +1220,50 @@
       const r = rounds[roundIdx];
       stopMic();
       speakEnglishSlow(r.demoEn, () => startListening(false));
+    }
+
+    // ==================== AI PRONUNCIATION & ACCURACY SCORER (0–100) ====================
+    function cleanWords(str) {
+      return str.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function evaluateSpokenAnswer(heardAlternatives, round) {
+      const primaryHeard = heardAlternatives[0] || '';
+      const perfectList = (round.perfect || []).map(cleanWords);
+      const partialList = (round.partial || []).map(cleanWords);
+      const targetWords = cleanWords(round.target).split(' ').filter(w => w && w !== '...');
+
+      let bestResult = { tier: 'strike', pts: 15, heard: primaryHeard };
+
+      for (const raw of heardAlternatives) {
+        const txt = cleanWords(raw);
+        if (!txt) continue;
+
+        // 1. Perfect / Home Run (95-100 pts)
+        if (perfectList.some(p => txt.includes(p))) {
+          const pts = roundStrikes === 0 ? 100 : 92;
+          return { tier: 'homerun', pts, heard: raw };
+        }
+
+        // 2. Base Hit (75-85 pts) — right intent, minor missing word (e.g. missing "to" or "too")
+        if (partialList.some(p => txt.includes(p))) {
+          if (bestResult.pts < 80) {
+            bestResult = { tier: 'hit', pts: 80, heard: raw };
+          }
+          continue;
+        }
+
+        // 3. Word-overlap check to separate Foul Ball (close try) vs Strike (total nonsense/silly answer)
+        const spokenWords = txt.split(' ');
+        const matchedCount = targetWords.filter(tw => spokenWords.includes(tw)).length;
+        const ratio = targetWords.length > 0 ? matchedCount / targetWords.length : 0;
+
+        if (ratio >= 0.45 && bestResult.pts < 55) {
+          bestResult = { tier: 'foul', pts: Math.round(45 + ratio * 25), heard: raw };
+        }
+      }
+
+      return bestResult;
     }
 
     // ==================== PURE VOICE RECOGNITION ====================
@@ -1144,11 +1305,58 @@
       if (recognition) { try { recognition.abort(); } catch (_) {} recognition = null; }
     }
 
-    function startListening(manual) {
+    function handleEvaluatedSpeech(heardList, sourceTag) {
+      clearTimeout(waitTimer);
+      stopMic();
       const r = rounds[roundIdx];
+      const res = evaluateSpokenAnswer(heardList, r);
+
+      if (res.tier === 'homerun' || res.tier === 'hit') {
+        totalAiScore += res.pts;
+        scoredRounds += 1;
+        const tip = res.tier === 'homerun'
+          ? '⭐ Perfect pronunciation! Full points!'
+          : `💡 Good hit! ${r.coachTip}`;
+        showScoreCard(res.tier, res.pts, res.heard, tip);
+        triggerHit(sourceTag, res);
+      } else if (res.tier === 'foul') {
+        roundStrikes += 1;
+        combo = 0;
+        shakeFrames = 8;
+        playBoing();
+        showScoreCard('foul', res.pts, res.heard, `Almost! ${r.coachTip}`);
+        document.getElementById('hint-wrap').classList.remove('hidden');
+        setMicUI(false, '🟡 Foul Ball! Listen & swing again!');
+        logs.push({
+          time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
+          target: r.target, mode: r.modeLabel, method: 'foul', pts: res.pts, heard: res.heard
+        });
+        speakEnglishSlow(`Foul ball! ... Almost! ... Listen... ${r.demoEn} ... Try again!`, () => startListening(false));
+      } else {
+        // STRIKE! Off-topic / Silly / Nonsense Answer — clearly let him know!
+        roundStrikes += 1;
+        combo = 0;
+        shakeFrames = 18;
+        playStrikeBuzzer();
+        const strikeLabel = roundStrikes >= 2 ? `Strike ${roundStrikes}! Listen to Coach slowly:` : `Oops! That's not it! No silly answers!`;
+        showScoreCard('strike', res.pts, res.heard, `${strikeLabel} ${r.coachTip}`);
+        document.getElementById('hint-wrap').classList.remove('hidden');
+        setMicUI(false, `❌ STRIKE ${roundStrikes}! Say "${r.target}"!`);
+        logs.push({
+          time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
+          target: r.target, mode: r.modeLabel, method: 'strike', pts: res.pts, heard: res.heard
+        });
+        const spokenMsg = roundStrikes >= 2
+          ? `Strike ${roundStrikes}! ... No silly answers! ... Repeat after Coach... ${r.demoEn}`
+          : `Whoa! Strike! ... I heard ${res.heard || 'something silly'}! ... That is not it! ... ${r.scaffoldEn} ... Try again!`;
+        speakEnglishSlow(spokenMsg, () => startListening(false));
+      }
+    }
+
+    function startListening(manual) {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        setMicUI(false, 'Open on iPad Safari/Chrome to swing with your voice!');
+        setMicUI(false, 'Open on iPad Safari to swing with your voice!');
         document.getElementById('sandbox-notice').classList.remove('hidden');
         return;
       }
@@ -1159,21 +1367,13 @@
       recognition.interimResults = false;
       recognition.maxAlternatives = 4;
       isListening = true;
-      setMicUI(true, '🎙️ Listening... Say it LOUD to hit!');
+      setMicUI(true, '🎙️ Listening... Say it LOUD & CLEAR!');
       runVoiceBars(true);
 
       recognition.onresult = (ev) => {
         const heard = [];
-        for (let i = 0; i < ev.results[0].length; i++) heard.push(ev.results[0][i].transcript.toLowerCase().trim());
-        const ok = heard.some(t => r.accept.some(a => t.includes(a)));
-        if (ok) {
-          triggerHit('spoken', heard[0]);
-        } else {
-          stopMic();
-          playBoing();
-          setMicUI(false, `Heard "${heard[0] || '...'}". Almost! Tap & try again!`);
-          speakEnglishSlow('Almost! ... Try again! ... Louder!', () => startListening(false));
-        }
+        for (let i = 0; i < ev.results[0].length; i++) heard.push(ev.results[0][i].transcript.trim());
+        handleEvaluatedSpeech(heard, 'spoken');
       };
       recognition.onerror = (ev) => {
         stopMic();
@@ -1190,53 +1390,62 @@
       try { recognition.start(); } catch (_) { stopMic(); }
     }
 
-    function simulateParentSpokenHit() {
+    function simulateParentSpoken(kind) {
       const r = rounds[roundIdx];
-      triggerHit('parent_sim', `${r.target} (預覽模擬)`);
+      if (kind === 'silly') {
+        handleEvaluatedSpeech(['banana dinosaur'], 'parent_sim');
+      } else {
+        const sample = (r.perfect && r.perfect[0]) ? r.perfect[0] : r.target;
+        handleEvaluatedSpeech([sample], 'parent_sim');
+      }
     }
 
     function skipCurrentRound() {
       const r = rounds[roundIdx];
       combo = 0;
-      logs.push({ time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }), target: r.target, mode: r.modeLabel, method: 'skipped', heard: '略過' });
+      logs.push({ time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }), target: r.target, mode: r.modeLabel, method: 'skipped', pts: 0, heard: '略過' });
       nextRound();
     }
 
-    function triggerHit(method, heardText) {
-      clearTimeout(waitTimer);
-      stopMic();
+    function triggerHit(method, evalRes) {
       const r = rounds[roundIdx];
       roundPhase = 'hit_fly';
       phaseStart = performance.now();
-      shakeFrames = 14;
+      shakeFrames = evalRes.tier === 'homerun' ? 14 : 7;
       combo += 1;
-      score += 100 * combo;
-      if (r.distanceM > bestDistance) bestDistance = r.distanceM;
+      const bonus = evalRes.tier === 'homerun' ? evalRes.pts * combo : evalRes.pts;
+      score += bonus;
+      const dist = evalRes.tier === 'homerun' ? r.distanceM : Math.round(r.distanceM * 0.72);
+      if (dist > bestDistance) bestDistance = dist;
 
-      // Unlock collectible card per inning!
-      if (r.inning === 1) unlockedCards.add('c1');
-      if (r.inning === 2) unlockedCards.add('c2');
-      if (r.inning === 3) unlockedCards.add('c3');
+      // Unlock 1 collectible card every 2 pitches!
+      const cardSlot = Math.min(CARDS.length, Math.floor((roundIdx + 2) / 2));
+      for (let i = 1; i <= cardSlot; i++) unlockedCards.add(`c${i}`);
 
       const canvas = document.getElementById('game-canvas');
-      spawnBurst((canvas.width || 600) * 0.5, (canvas.height || 260) * 0.45, 64);
+      spawnBurst((canvas.width || 600) * 0.5, (canvas.height || 260) * 0.45, evalRes.tier === 'homerun' ? 68 : 34);
       playBatCrackAndCheer();
 
       document.getElementById('hud-score').textContent = `⭐ SCORE: ${score} · COMBO x${combo}`;
       const dp = document.getElementById('distance-pill');
-      dp.textContent = `🚀 ${r.distanceM}m HOME RUN!`;
+      dp.textContent = evalRes.tier === 'homerun' ? `🚀 ${dist}m HOME RUN! (${evalRes.pts}分)` : `⚾ ${dist}m BASE HIT! (${evalRes.pts}分)`;
       dp.classList.remove('hidden');
-      setMicUI(false, `🎉 BOOM! "${r.target.toUpperCase()}!"`);
+      setMicUI(false, evalRes.tier === 'homerun' ? `🏆 ${evalRes.pts} 分 HOME RUN!!` : `⚾ ${evalRes.pts} 分 BASE HIT!`);
 
       logs.push({
         time: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }),
         target: r.target,
         mode: r.modeLabel,
-        method,
-        heard: heardText
+        method: evalRes.tier === 'homerun' ? 'homerun' : 'hit',
+        pts: evalRes.pts,
+        heard: evalRes.heard
       });
 
-      speakEnglishSlow(r.praiseEn, () => {
+      const voiceOut = evalRes.tier === 'homerun'
+        ? `${evalRes.pts} points! ... ${r.praiseEn}`
+        : `${evalRes.pts} points! Nice hit! ... Next time remember: ${r.demoEn}`;
+
+      speakEnglishSlow(voiceOut, () => {
         waitTimer = setTimeout(() => nextRound(), 850);
       });
     }
@@ -1247,13 +1456,14 @@
         clearTimeout(waitTimer);
         stopMic();
         cancelAnimationFrame(gameAnimId);
-        unlockedCards.add('c3');
+        unlockedCards.add('c5');
         activeLesson.stars += 1;
+        const avg = scoredRounds > 0 ? Math.round(totalAiScore / scoredRounds) : 0;
         document.getElementById('child-game').classList.add('hidden');
         document.getElementById('child-celebrate').classList.remove('hidden');
-        document.getElementById('celebrate-summary').textContent = `完成《${activeLesson.title}》・總分 ${score} 分・最遠全壘打 ${bestDistance} 公尺！`;
+        document.getElementById('celebrate-summary').textContent = `完成 ${rounds.length} 題《${activeLesson.title}》・平均發音評分 ${avg} 分・總分 ${score} 分・最遠全壘打 ${bestDistance} 公尺！`;
         playBatCrackAndCheer();
-        speakEnglishSlow('Grand slam! You unlocked the Golden Coach Bear card! Amazing job!');
+        speakEnglishSlow(`Grand slam champion! Your average score is ${avg} points! Amazing job!`);
         renderParentLog();
       } else {
         loadRound();
@@ -1263,11 +1473,21 @@
     function renderParentLog() {
       const el = document.getElementById('parent-log');
       if (!logs.length) return;
-      const badge = { spoken: '🟢 真實開口揮棒', parent_sim: '🧪 家長預覽模擬', skipped: '⚪ 略過' };
-      el.innerHTML = `<div class="space-y-1.5">` + logs.slice(-8).reverse().map(l => `
-        <div class="flex flex-wrap items-center justify-between gap-2 py-1 border-b border-[var(--border)] last:border-0">
-          <div><strong>${l.target}</strong> <span class="text-[var(--muted-foreground)]">(${l.mode}・聽到：${l.heard})</span></div>
-          <div class="flex items-center gap-2"><span class="font-bold">${badge[l.method]}</span><span class="font-mono text-[var(--muted-foreground)]">${l.time}</span></div>
+      const badge = {
+        homerun: '🏆 HOME RUN',
+        hit: '⚾ BASE HIT',
+        foul: '🟡 FOUL BALL',
+        strike: '❌ STRIKE (亂回答)',
+        skipped: '⚪ 略過'
+      };
+      el.innerHTML = `<div class="space-y-1.5">` + logs.slice(-15).reverse().map(l => `
+        <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b border-[var(--border)] last:border-0">
+          <div><strong>${l.target}</strong> <span class="text-[var(--muted-foreground)]">(${l.mode}・聽到："${l.heard}")</span></div>
+          <div class="flex items-center gap-2">
+            <span class="font-black">${l.pts} 分</span>
+            <span class="font-bold">${badge[l.method] || l.method}</span>
+            <span class="font-mono text-[var(--muted-foreground)]">${l.time}</span>
+          </div>
         </div>
       `).join('') + `</div>`;
     }
